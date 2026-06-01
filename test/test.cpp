@@ -33,6 +33,22 @@ static_assert(std::is_same_v<decltype(jde::second(std::tuple<int, float>{})), fl
 
 TEST(jde, static_tests_pass) { SUCCEED(); }
 
+TEST(jde, visit_accepts_multiple_lambdas)
+{
+    struct Foo{};
+    struct Bar{};
+
+    using var = std::variant<Foo, Bar>;
+
+    var v{Foo{}};
+
+    jde::visit(v,
+        [](const Foo& f){},
+        [](const Bar& b){}
+    );
+}
+
+
 int main(int argc, char **argv) {
     testing::InitGoogleTest(&argc, argv);
     return RUN_ALL_TESTS();

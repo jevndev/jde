@@ -26,8 +26,8 @@ private:
     Fn m_fn;
 };
 
-constexpr auto visit(auto &&variant, auto &&fns...) {
-    return std::visit(overloaded(std::forward<decltype(fns)>(fns)),
+constexpr auto visit(auto &&variant, auto &&...fns) {
+    return std::visit(overloaded(std::forward<decltype(fns)>(fns)...),
                       std::forward<decltype(variant)>(variant));
 }
 
