@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <chrono>
 #include <cmath>
+#include <functional>
 #include <ranges>
 #include <vector>
 
@@ -267,6 +268,14 @@ private:
     std::size_t m_chunk_size;
 };
 
+template <std::ranges::viewable_range R, typename Fn>
+struct is_fn_on_range_T_noexcept {
+    using T = std::ranges::range_value_t<R>;
+
+    static constexpr auto value =
+        noexcept(std::declval<Fn>()(std::declval<T>(), std::declval<T>()));
+};
+
 } // namespace detail
 
 class chunk : public std::ranges::range_adaptor_closure<chunk> {
@@ -281,5 +290,19 @@ public:
 private:
     std::size_t m_chunk_size;
 };
+
+template <std::ranges::viewable_range R,
+          typename Pred = std::equal_to<std::ranges::range_value_t<R>>>
+[[nodiscard]] constexpr bool
+all_equal(R &&r, Pred &&pred = {}) noexcept(detail::is_fn_on_range_T_noexcept<R, Pred>::value) {
+    if (std::ranges::empty(std::forward<R>(r))) {
+        return true;
+    }
+
+    const auto &front = *r.begin();
+
+    return std::ranges::all_of(std::forward<R>(r),
+                               [&front, &pred](const auto &e) { return pred(front, e); });
+}
 
 } // namespace jde
