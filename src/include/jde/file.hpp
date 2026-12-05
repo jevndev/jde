@@ -1,11 +1,12 @@
 #pragma once
 
+#include <filesystem>
 #include <format>
+#include <fstream>
+#include <generator>
 #include <istream>
 #include <iterator>
 #include <ranges>
-#include <filesystem>
-#include <fstream>
 #include <stdexcept>
 
 namespace jde {
@@ -52,6 +53,26 @@ template <typename CharT = char>
     }
     throw exceptions::FileDoesntExist{path.string()};
 }
+
+[[nodiscard]] inline std::generator<std::string> read_lines(const std::filesystem::path& path)
+{
+    if (!std::filesystem::exists(path))
+    {
+        throw jde::exceptions::FileDoesntExist{path.string()};
+    }
+
+    std::ifstream fs{path};
+
+    std::string lineBuffer;
+
+    while (std::getline(fs, lineBuffer))
+    {
+        co_yield lineBuffer;
+    }
+
+    co_return;
+}
+
 
 }
 
