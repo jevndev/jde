@@ -4,7 +4,9 @@
 #include <chrono>
 #include <cmath>
 #include <functional>
+#include <generator>
 #include <ranges>
+#include <utility>
 #include <vector>
 
 #include "jde/concepts.hpp"
@@ -98,6 +100,22 @@ private:
     V m_range;
     AccumulatorType m_init;
 };
+
+
+// TODO: make an overload for input ranges which caches inputs
+template <std::ranges::view V>
+    requires std::ranges::forward_range<V>
+[[nodiscard]] inline auto cycle_impl(V v) -> std::generator<std::ranges::range_value_t<V>>
+{
+    if (std::ranges::empty(v)) co_return;
+    while (true)
+    {
+        for (auto&& e : v)
+        {
+            co_yield e;
+        }
+    }
+}
 
 } // namespace detail
 
@@ -328,5 +346,20 @@ template <size_t N, typename Comp = std::ranges::greater, typename Proj = std::i
 
     return output;
 }
+
+struct cycle_t: std::ranges::range_adaptor_closure<cycle_t>
+{
+    template <std::ranges::viewable_range R>
+        requires std::ranges::forward_range<R>
+    [[nodiscard]] constexpr auto operator()(R&& r) const
+    {
+        using namespace detail;
+        return cycle_impl(std::views::all(std::forward<R>(r)));
+    }
+};
+
+
+static constexpr auto cycle = cycle_t{};
+
 
 } // namespace jde

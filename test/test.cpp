@@ -110,6 +110,27 @@ TEST(jde, top_n_of_range_with_fewer_than_n_elements_includes_whole_range)
     );
 }
 
+TEST(jde, cycle_repeats_elements_of_n_long_input_after_n_iterations)
+{
+    constexpr auto N = 10;
+    constexpr auto CYCLES_TO_TEST_OVER = 2;
+
+    const auto r = std::views::iota(0, N) | std::ranges::to<std::vector<int>>();
+
+    auto c1 = r | jde::cycle;
+    auto c2 = r | jde::cycle | std::views::drop(N);
+
+    ASSERT_TRUE(
+        std::ranges::all_of(
+            std::views::zip(std::move(c1), std::move(c2)) | std::views::take(N * CYCLES_TO_TEST_OVER),
+            [](const auto& e){
+                return jde::first(e) == jde::second(e);
+            }
+        )
+    );
+
+}
+
 
 int main(int argc, char **argv) {
     testing::InitGoogleTest(&argc, argv);
