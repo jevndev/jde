@@ -1,9 +1,12 @@
 #include "jde/all.hpp" // IWYU pragma: keep
-#include "jde/itertools.hpp"
 
 #include <gtest/gtest.h>
 
+#include <algorithm>
+#include <functional>
+#include <ranges>
 #include <iostream>
+#include <ranges>
 #include <vector>
 
 struct OStreamable_implementation {
@@ -75,6 +78,36 @@ TEST(jde, all_equal_on_range_of_equal_elements_is_true)
 TEST(jde, product_of_zero_elements_is_one)
 {
     ASSERT_EQ(1, jde::product(std::vector<int>{}));
+}
+
+TEST(jde, top_n_of_range_with_n_elements_includes_whole_range)
+{
+    constexpr auto N = 3;
+
+    const auto r = std::views::iota(0, N) | std::ranges::to<std::vector<int>>();
+    const auto top_n = jde::top_n<N>(r);
+
+    ASSERT_TRUE(
+        std::ranges::all_of(r, [&](const auto& e){
+            return std::ranges::contains(top_n, e);
+        })
+    );
+}
+
+
+TEST(jde, top_n_of_range_with_fewer_than_n_elements_includes_whole_range)
+{
+    constexpr auto M = 3;
+    constexpr auto N = M + 1;
+
+    const auto r = std::views::iota(0, M) | std::ranges::to<std::vector<int>>();
+    const auto top_n = jde::top_n<N>(r);
+
+    ASSERT_TRUE(
+        std::ranges::all_of(r, [&](const auto& e){
+            return std::ranges::contains(top_n, e);
+        })
+    );
 }
 
 

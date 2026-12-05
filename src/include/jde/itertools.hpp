@@ -312,4 +312,21 @@ all_equal(R &&r, Pred &&pred = {}) noexcept(detail::is_fn_on_range_T_noexcept<R,
                                [&front, &pred](const auto &e) { return pred(front, e); });
 }
 
+
+// TODO: right now if you request top_n<M> for an input range with N<M elements, you'll get an array of all of the elements
+// and then M-N default initialized elements. This should be updated to return a static-vector-like type to mark the end of the
+// useful range. Then this can be specialized for if delctype(r) is a statically sized range to make the capacity of the return
+// min(M,N)
+template <size_t N, typename Comp = std::ranges::greater, typename Proj = std::identity>
+[[nodiscard]] constexpr auto top_n(std::ranges::input_range auto&& r, Comp comp = {}, Proj proj = {})
+{
+    using R = decltype(r);
+    using T = std::ranges::range_value_t<R>;
+
+    std::array<T, N> output;
+    std::ranges::partial_sort_copy(r, output, comp, proj, proj);
+
+    return output;
+}
+
 } // namespace jde
