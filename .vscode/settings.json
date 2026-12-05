@@ -67,5 +67,5 @@
     "clangd.arguments": [
         "--query-driver=/usr/bin/clang++-19"
     ],
-    "editor.formatOnSave": true
+    "editor.formatOnSave": false
 }
