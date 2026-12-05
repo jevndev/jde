@@ -72,6 +72,11 @@ TEST(jde, all_equal_on_range_of_equal_elements_is_true)
     ASSERT_TRUE(jde::all_equal(std::views::repeat(1, 30)));
 }
 
+TEST(jde, product_of_zero_elements_is_one)
+{
+    ASSERT_EQ(1, jde::product(std::vector<int>{}));
+}
+
 
 int main(int argc, char **argv) {
     testing::InitGoogleTest(&argc, argv);

@@ -134,9 +134,16 @@ template <typename T>
 cumulative_sum(T) -> cumulative_sum<T>;
 
 template <std::ranges::viewable_range R>
-constexpr auto sum(R &&r) {
+[[nodiscard]] constexpr auto sum(R &&r) {
     using T = std::ranges::range_value_t<R>;
     return std::ranges::fold_left(std::move(r), T{}, std::plus<T>{});
+}
+
+// TODO: This could (and probably should) have an auto-deduce'd default T iff the range is statically sized of std::integral T's that figures out the smallest integral type wide enough to store the maximum result
+template <typename AccumulatorT = void>
+[[nodiscard]] constexpr auto product(std::ranges::viewable_range auto&& r) {
+    using T = std::conditional_t<std::is_void_v<AccumulatorT>, std::ranges::range_value_t<decltype(r)>, AccumulatorT>;
+    return std::ranges::fold_left_first(std::move(r), std::multiplies<T>{}).value_or(1);
 }
 
 template <std::ranges::viewable_range R>
