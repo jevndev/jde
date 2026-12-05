@@ -12,4 +12,10 @@ static constexpr auto get = [](auto &&t) { return std::get<N>(std::forward<declt
 static constexpr auto first = get<0>;
 static constexpr auto second = get<1>;
 
+namespace enumerated
+{
+    static constexpr auto count = first;
+    static constexpr auto value = second;
+}
+
 }; // namespace jde
