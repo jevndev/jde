@@ -25,11 +25,12 @@ namespace detail
 {
 
 template <typename CharT = char>
-class char_view
+class char_view: public std::ranges::view_interface<char_view<CharT>>
 {
 public:
     using It = std::istreambuf_iterator<CharT>;
 
+    constexpr char_view() = default;
     constexpr explicit char_view(const std::filesystem::path& path): m_is{path} {}
     [[nodiscard]] constexpr auto begin() {return It{m_is};};
     [[nodiscard]] constexpr auto end() {return It{};};
