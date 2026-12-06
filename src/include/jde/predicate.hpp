@@ -84,4 +84,15 @@ struct equal_to {
 template <auto Projection>
 struct equal_to_by : public detail::ProjectingPredicate<Projection, equal_to> {};
 
+template <typename T>
+struct not_equal_to {
+    [[gnu::always_inline]] [[nodiscard]] constexpr bool operator()(const T &lhs,
+                                                                   const T &rhs) const noexcept {
+        return lhs != rhs;
+    }
+};
+
+template <auto Projection>
+struct not_equal_to_by : public detail::ProjectingPredicate<Projection, equal_to> {};
+
 } // namespace jde
