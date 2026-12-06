@@ -77,7 +77,7 @@ template <typename T>
 struct equal_to {
     [[gnu::always_inline]] [[nodiscard]] constexpr bool operator()(const T &lhs,
                                                                    const T &rhs) const noexcept {
-        return lhs < rhs;
+        return lhs == rhs;
     }
 };
 
