@@ -1,3 +1,5 @@
+#pragma once
+
 #include "jde/metaprogramming.hpp"
 
 #include <print>

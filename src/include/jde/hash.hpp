@@ -1,3 +1,5 @@
+#pragma once
+
 #include "jde/concepts.hpp"
 #include "jde/itertools.hpp"
 #include "jde/metaprogramming.hpp"
