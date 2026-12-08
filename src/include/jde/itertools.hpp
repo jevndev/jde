@@ -361,5 +361,14 @@ struct cycle_t: std::ranges::range_adaptor_closure<cycle_t>
 
 static constexpr auto cycle = cycle_t{};
 
+template <std::integral T>
+[[nodiscard]] std::generator<std::uint8_t> extract_digits(T t) noexcept
+{
+    while (t > T{0})
+    {
+        co_yield t % 10;
+        t /= 10;
+    }
+}
 
 } // namespace jde
