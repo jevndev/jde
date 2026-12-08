@@ -34,7 +34,7 @@ static_assert(jde::hashable<Hashable_implementation>);
 static_assert(jde::is_specialization_of_v<std::vector<int>, std::vector>);
 static_assert(std::is_same_v<decltype(jde::first(std::tuple<int, float>{})), int>);
 static_assert(std::is_same_v<decltype(jde::second(std::tuple<int, float>{})), float>);
-
+static_assert(std::is_same_v<decltype(jde::find(std::vector<int>{}, 1)), std::optional<int>>);
 
 TEST(jde, static_tests_pass) { SUCCEED(); }
 
@@ -132,6 +132,22 @@ TEST(jde, cycle_repeats_elements_of_n_long_input_after_n_iterations)
 
 }
 
+TEST(jde, find_in_vector_gives_assign_through_reference)
+{
+    static constexpr auto EXPECTED_VALUE = 2;
+    static constexpr auto NOT_EXPECTED_VALUE = EXPECTED_VALUE + 1;
+    static constexpr auto NEW_EXPECTED_VALUE = EXPECTED_VALUE + 3;
+
+    std::vector<int> elems(3, NOT_EXPECTED_VALUE);
+    elems.back() = EXPECTED_VALUE;
+
+    auto maybeElem = jde::find(elems, EXPECTED_VALUE);
+
+    EXPECT_TRUE(maybeElem.has_value());
+    *maybeElem = NEW_EXPECTED_VALUE;
+
+    ASSERT_EQ(elems.back(), NEW_EXPECTED_VALUE);
+}
 
 TEST(jde, reference_wrapper_assigns_through)
 {
