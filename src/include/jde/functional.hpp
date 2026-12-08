@@ -18,4 +18,11 @@ namespace enumerated
     static constexpr auto value = second;
 }
 
+namespace mapping
+{
+    static constexpr auto key = first;
+    static constexpr auto value = second;
+}
+
+
 }; // namespace jde
