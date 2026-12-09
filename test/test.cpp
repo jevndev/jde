@@ -35,6 +35,7 @@ static_assert(jde::is_specialization_of_v<std::vector<int>, std::vector>);
 static_assert(std::is_same_v<decltype(jde::first(std::tuple<int, float>{})), int>);
 static_assert(std::is_same_v<decltype(jde::second(std::tuple<int, float>{})), float>);
 
+
 TEST(jde, static_tests_pass) { SUCCEED(); }
 
 TEST(jde, visit_accepts_multiple_lambdas)
@@ -131,6 +132,20 @@ TEST(jde, cycle_repeats_elements_of_n_long_input_after_n_iterations)
 
 }
 
+
+TEST(jde, reference_wrapper_assigns_through)
+{
+    static constexpr auto OLD_VALUE = 1;
+    static constexpr auto NEW_VALUE = OLD_VALUE + 1;
+
+    int storage = OLD_VALUE;
+
+    jde::reference_wrapper<int> rint{storage};
+
+    rint = NEW_VALUE;
+
+    ASSERT_EQ(storage, NEW_VALUE);
+}
 
 int main(int argc, char **argv) {
     testing::InitGoogleTest(&argc, argv);

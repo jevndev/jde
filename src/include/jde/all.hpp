@@ -1,5 +1,6 @@
 #pragma once
 
+#include "jde/containers.hpp"      // IWYU pragma: keep
 #include "jde/concepts.hpp"        // IWYU pragma: keep
 #include "jde/file.hpp"            // IWYU pragma: keep
 #include "jde/format.hpp"          // IWYU pragma: keep
